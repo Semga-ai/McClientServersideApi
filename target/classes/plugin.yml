@@ -1,0 +1,6 @@
+name: ClientServersideApi
+version: '0.1'
+main: name.modid.clientServersideApi.ClientServersideApi
+api-version: '1.21'
+authors: [ __Uki_ ]
+description: None
