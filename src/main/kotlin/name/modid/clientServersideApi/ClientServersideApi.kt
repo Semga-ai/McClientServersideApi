@@ -1,6 +1,7 @@
 package name.modid.clientServersideApi
 
 import name.modid.clientServersideApi.example.OnJoinHelloMessageExample
+import name.modid.clientServersideApi.example.OnJoinInteractMessageExample
 import name.modid.clientServersideApi.example.TestInit
 import org.bukkit.entity.Player
 import org.bukkit.plugin.java.JavaPlugin
@@ -14,7 +15,7 @@ import org.bukkit.plugin.java.JavaPlugin
 //                                                      |
 //------------------------------------------------------|
 //
-//  [ Server side ]
+//  Server side
 //  See the structure:
 //      Float: Name text size
 //      Float: Description text size
@@ -22,65 +23,71 @@ import org.bukkit.plugin.java.JavaPlugin
 //      Float: Max banner width
 //      Utf8: Name text
 //      Utf8: Description text
+//      Bool: Is has response
+//      Int: Id
 //
 //  Attention!
 //      All types where format is "Utf8" length is coding in LEB128. You need use ByteArrayDataOutput.writeCurrentString(value: String).
 //      This impl used implementation of ByteArrayDataOutput.writeLeb128Integer for correct encode of a String
 //
-//  The banner on the client side is destroyed after 10800 millis
+//  The message on the client side is destroyed after 10000 millis
+//
+//
 //
 //------------------------------------------------------
 //
-//server.messenger.registerOutgoingPluginChannel(plugin, "reliquary:message_payload")
 //
-//
-//  [ Server side ]
-//  Contains only NameSpace of the Interaction event. Format is Utf8
-//
-//  Attention!
-//      All types where format is "Utf8" length is coding in LEB128. You need use ByteArrayDataOutput.writeCurrentString(value: String).
-//      This impl used implementation of ByteArrayDataOutput.writeLeb128Integer for correct encode of a String
-//
-//  The banner on the client side is destroyed ONLY after received reliquary:interact_remove_payload OR is left the game
-//
-//------------------------------------------------------
 //
 //server.messenger.registerOutgoingPluginChannel(plugin, "reliquary:interact_payload")
 //
 //
 //  [ Server side ]
-//  Contains only NameSpace of the Interaction event. Format is Utf8
-//
-//  Attention!
-//      All types where format is "Utf8" length is coding in LEB128. You need use ByteArrayDataOutput.writeCurrentString(value: String).
-//      This impl used implementation of ByteArrayDataOutput.writeLeb128Integer for correct encode of a String
-//
-//  Destroyed the banner on the client side by NameSpace
-//
-//------------------------------------------------------
-//
-//server.messenger.registerOutgoingPluginChannel(plugin, "reliquary:interact_remove_payload")
-//
-//
-//  [ Server side ]
 //  See the structure:
-//      Utf8: NameSpace (Can be empty)
-//      Utf8: Message
+//      Utf8: name space
+//      Int: id,
+//      Bool: is remove
 //
 //  Attention!
 //      All types where format is "Utf8" length is coding in LEB128. You need use ByteArrayDataOutput.writeCurrentString(value: String).
 //      This impl used implementation of ByteArrayDataOutput.writeLeb128Integer for correct encode of a String
 //
-//  The banner on the client side is destroyed after 12000 millis
+//  Destroyed or created the interaction on the client side by id
 //
-//------------------------------------------------------
 //
-//server.messenger.registerOutgoingPluginChannel(plugin, "reliquary:dialog_payload")
+//
+//------------------------------------------------------    <<                  >>  ------------------------------------------------------
+//------------------------------------------------------   << Client side here!! >> ------------------------------------------------------
+//------------------------------------------------------    <<                  >>  ------------------------------------------------------
+//
 //
 //
 //  [ Client side ]
 //  Contains only version of client mod in format Integer.
-//  You can see example code in a union type
+//
+//server.messenger.registerIncomingPluginChannel(plugin, "reliquary:client_hello_payload", {_, plr, payload ->
+//
+//
+//
+//------------------------------------------------------
+//
+//
+//
+//  [ Client side ]
+//  See the structure:
+//      Int: id
+//      Byte: meta
+//      Byte: additional meta first
+//      Byte: additional meta second
+//      Byte: additional meta third
+//
+//  The main payload for event bus. Cache the id, check meta and all additional's meta and run you logic! Client send this after every event with interaction.
+//  Meta map:
+//      0 - reject interaction message
+//      1 - accept interaction message
+//      2 - call interact event
+//
+//server.messenger.registerIncomingPluginChannel(plugin, "reliquary:client_response", {_, plr, payload ->
+
 
 
 
@@ -95,6 +102,7 @@ class ClientServersideApi: JavaPlugin() {
 
     override fun onEnable() {
         testSet.add(OnJoinHelloMessageExample(server, this, clientSet))
+        testSet.add(OnJoinInteractMessageExample(server, this, clientSet))
 
         testSet.forEach {
             it.init()
