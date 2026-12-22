@@ -1,5 +1,6 @@
 package name.modid.clientServersideApi
 
+import name.modid.clientServersideApi.example.MultiClientResponseExample
 import name.modid.clientServersideApi.example.OnJoinHelloMessageExample
 import name.modid.clientServersideApi.example.OnJoinInteractMessageExample
 import name.modid.clientServersideApi.example.TestInit
@@ -83,9 +84,14 @@ import org.bukkit.plugin.java.JavaPlugin
 //  The main payload for event bus. Cache the id, check meta and all additional's meta and run you logic! Client send this after every event with interaction.
 //  Meta map:
 //      0 - reject interaction message
+//          Additional meta first:
+//          0 - if basic reject
+//          1 - if timeout
 //      1 - accept interaction message
-//      2 - call interact event
+//      2 - calling interact event
 //
+//
+//  See examples in MultiClientResponseExample
 //server.messenger.registerIncomingPluginChannel(plugin, "reliquary:client_response", {_, plr, payload ->
 
 
@@ -101,8 +107,9 @@ class ClientServersideApi: JavaPlugin() {
     private val testSet = hashSetOf<TestInit>()
 
     override fun onEnable() {
-        testSet.add(OnJoinHelloMessageExample(server, this, clientSet))
-        testSet.add(OnJoinInteractMessageExample(server, this, clientSet))
+//        testSet.add(OnJoinHelloMessageExample(server, this, clientSet))
+//        testSet.add(OnJoinInteractMessageExample(server, this, clientSet))
+        testSet.add(MultiClientResponseExample(server, this, clientSet))
 
         testSet.forEach {
             it.init()

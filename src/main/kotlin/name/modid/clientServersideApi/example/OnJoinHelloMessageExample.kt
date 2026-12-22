@@ -2,6 +2,7 @@ package name.modid.clientServersideApi.example
 
 import com.google.common.io.ByteStreams
 import name.modid.clientServersideApi.Client
+import name.modid.clientServersideApi.FriendlyPacketBuilder
 import name.modid.clientServersideApi.writeCurrentString
 import org.bukkit.Server
 import org.bukkit.entity.Player
@@ -48,42 +49,34 @@ class OnJoinHelloMessageExample constructor(val server: Server, val plugin: Java
         //
         server.messenger.registerIncomingPluginChannel(plugin, "reliquary:client_hello_payload", {_, plr, payload ->
 
-            //  !!
+
             //
-            //  Always check is valid format on the client side packet types
+            //  Use FriendlyPacketBuilder for build server response or read client payload. It used correct impl of the Utf8 and it is safe
             //
-            //  !!
-            val foo = payload.size in 1..4
+            val foo = FriendlyPacketBuilder.validateClientHelloPayload(payload)
             if (foo) {
-
-
-
-
-                var outStream = ByteStreams.newDataOutput()
-
-                outStream.writeFloat(nameSize)
-                outStream.writeFloat(descSize)
-                outStream.writeFloat(minHeight)
-                outStream.writeFloat(maxWidth)
-
-                //  !!!
                 //
-                //  DO NOT USE outStream.writeUtf8("foo")
-                //  USE THE writeCurrentString METHOD FOR ALL "Utf8" TYPE IN A STRUCTURE THE PACKET
+                //  Use FriendlyPacketBuilder for build server response or read client payload. It used correct impl of the Utf8 and it is safe
                 //
-                //  !!!
-                outStream.writeCurrentString("Привет ${plr.name}!!")
-                outStream.writeCurrentString("Игроков с этим модом всё столько же, ты один, ебень... :3")
-
-                outStream.writeBoolean(false)
-                outStream.writeInt(0)
-
-
+                val messagePayload = FriendlyPacketBuilder.createMessagePayload(
+                    nameSize,
+                    descSize,
+                    minHeight,
+                    maxWidth,
+                    "Привет ${plr.name}!!",
+                    "Игроков с этим модом всё столько же, ты один, ебень... :3",
+                    false,
+                    123 //  Random id, I use isResponse = false
+                    //  You can use random and equals id of widget, who use isResponse = false
+                ).toByteArray()
 
                 server.scheduler.runTaskLater(plugin, Runnable {
-                    plr.sendPluginMessage(plugin, "reliquary:message_payload", outStream.toByteArray())
-                }, 40L)
+                    plr.sendPluginMessage(plugin, "reliquary:message_payload", messagePayload)
+                }, 55L)
             }
+            //
+            //  If foo == null - payload not valid
+            //
         })
     }
 }
