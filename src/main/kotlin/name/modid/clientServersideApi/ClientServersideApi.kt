@@ -53,7 +53,7 @@ import org.bukkit.plugin.java.JavaPlugin
 //  [ Server side ]
 //  See the structure:
 //      Utf8: name space
-//      Int: id,
+//      Int: id (If == 0 delete all interactions, else only by id),
 //      Bool: is remove
 //
 //  Attention!
