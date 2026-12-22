@@ -66,17 +66,13 @@ class OnJoinHelloMessageExample constructor(val server: Server, val plugin: Java
                     "Привет ${plr.name}!!",
                     "Игроков с этим модом всё столько же, ты один, ебень... :3",
                     false,
-                    123 //  Random id, I use isResponse = false
-                    //  You can use random and equals id of widget, who use isResponse = false
+                    123 //  Для виджетов без интераций вы можете использовать случайный или повторяющийся айди
                 ).toByteArray()
 
                 server.scheduler.runTaskLater(plugin, Runnable {
                     plr.sendPluginMessage(plugin, "reliquary:message_payload", messagePayload)
                 }, 55L)
             }
-            //
-            //  If foo == null - payload not valid
-            //
         })
     }
 }

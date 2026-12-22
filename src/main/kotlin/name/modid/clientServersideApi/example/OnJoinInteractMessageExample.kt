@@ -75,7 +75,11 @@ class OnJoinInteractMessageExample constructor(val server: Server, val plugin: J
                     true,
                     id
                 ).toByteArray()
-
+                //
+                //  Вы можете отправлять множеству клиентов виджеты с одинаковым айди, но проследите что-бы если эти виджеты интерактивны
+                //  у игроков не случались ситуации когда они имеют одинаковый айди и вы не сможете разлечить их между собой.
+                //  Поэтому я использовал инкремент в поле id
+                //
                 id += 1
 
 
@@ -84,10 +88,6 @@ class OnJoinInteractMessageExample constructor(val server: Server, val plugin: J
                     plr.sendPluginMessage(plugin, "reliquary:message_payload", messagePayload)
                 }, 55L)
             }
-
-            //
-            //  If foo == null - payload not valid
-            //
         })
     }
 }

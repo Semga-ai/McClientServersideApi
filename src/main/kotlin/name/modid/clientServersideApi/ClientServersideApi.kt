@@ -7,6 +7,14 @@ import name.modid.clientServersideApi.example.TestInit
 import org.bukkit.entity.Player
 import org.bukkit.plugin.java.JavaPlugin
 
+
+//
+//  В документации используется смесь английского с русским, так как писать документацию сети или подобных мест намного проще на английском,
+//  Но объяснять код, возможные ошибки, рекомендации намного проще на русском.
+//
+
+
+
 //
 //------------------------------------------------------|
 //                                                      |
@@ -107,8 +115,8 @@ class ClientServersideApi: JavaPlugin() {
     private val testSet = hashSetOf<TestInit>()
 
     override fun onEnable() {
-//        testSet.add(OnJoinHelloMessageExample(server, this, clientSet))
-//        testSet.add(OnJoinInteractMessageExample(server, this, clientSet))
+        testSet.add(OnJoinHelloMessageExample(server, this, clientSet))
+        testSet.add(OnJoinInteractMessageExample(server, this, clientSet))
         testSet.add(MultiClientResponseExample(server, this, clientSet))
 
         testSet.forEach {

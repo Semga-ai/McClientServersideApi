@@ -4,6 +4,12 @@ import com.google.common.io.ByteArrayDataOutput
 import com.google.common.io.ByteStreams
 
 object FriendlyPacketBuilder {
+    //
+    //  Все вызовы parse + packet type функций возвращают Nullable значение. Это сделано для того, что-бы
+    //  Вы имели возможность проверять валидность пакета вместе с получением его содержимого
+    //
+
+
     fun createMessagePayload(
         nameSize: Float,
         descSize: Float,
@@ -61,9 +67,7 @@ object FriendlyPacketBuilder {
 
 
 
-    //
-    //  Return null if payload not valid
-    //
+
     fun parseClientHelloPayload(payload: ByteArray): ClientHelloPayloadMC? {
         if (payload.count() == 4) {
             val foo = ByteStreams.newDataInput(payload)
@@ -79,9 +83,6 @@ object FriendlyPacketBuilder {
     }
 
 
-    //
-    //  Return null if payload not valid
-    //
     fun parseClientResponsePayload(payload: ByteArray): ClientResponsePayloadMC? {
         if (payload.count() == 8) {
             val foo = ByteStreams.newDataInput(payload)
