@@ -8,10 +8,6 @@ import org.bukkit.entity.Player
 import org.bukkit.plugin.java.JavaPlugin
 
 
-//
-//  В документации используется смесь английского с русским, так как писать документацию сети или подобных мест намного проще на английском,
-//  Но объяснять код, возможные ошибки, рекомендации намного проще на русском.
-//
 
 
 
@@ -25,7 +21,7 @@ import org.bukkit.plugin.java.JavaPlugin
 //------------------------------------------------------|
 //
 //  Server side
-//  See the structure:
+//  Структура:
 //      Float: Name text size
 //      Float: Description text size
 //      Float: Min banner height
@@ -35,11 +31,12 @@ import org.bukkit.plugin.java.JavaPlugin
 //      Bool: Is has response
 //      Int: Id
 //
-//  Attention!
-//      All types where format is "Utf8" length is coding in LEB128. You need use ByteArrayDataOutput.writeCurrentString(value: String).
-//      This impl used implementation of ByteArrayDataOutput.writeLeb128Integer for correct encode of a String
+//  Важно!
+//      Все типы, где используется формат Utf8 для кодирования применяйти ByteArrayDataOutput.writeCurrentString(value: String) а не обычный writeString.
+//      Формат Utf8 требует запись длины строки в виде LEB128, что используется только в моей реализации записи с помощью ByteArrayDataOutput.writeLeb128Integer.
+//      С.м Extensions.kt
 //
-//  The message on the client side is destroyed after 10000 millis
+//  Сообщение уничтожается после 10_000 мс. Если Is has response == false вы можете подставлять любой айди, я рекомендую нулевой
 //
 //
 //
@@ -51,16 +48,17 @@ import org.bukkit.plugin.java.JavaPlugin
 //
 //
 //  [ Server side ]
-//  See the structure:
+//  Структура:
 //      Utf8: name space
-//      Int: id (If == 0 delete all interactions, else only by id),
+//      Int: id
 //      Bool: is remove
 //
-//  Attention!
-//      All types where format is "Utf8" length is coding in LEB128. You need use ByteArrayDataOutput.writeCurrentString(value: String).
-//      This impl used implementation of ByteArrayDataOutput.writeLeb128Integer for correct encode of a String
+//  Важно!
+//      Все типы, где используется формат Utf8 для кодирования применяйти ByteArrayDataOutput.writeCurrentString(value: String) а не обычный writeString.
+//      Формат Utf8 требует запись длины строки в виде LEB128, что используется только в моей реализации записи с помощью ByteArrayDataOutput.writeLeb128Integer.
+//      С.м Extensions.kt
 //
-//  Destroyed or created the interaction on the client side by id
+//  Создаёт или уничтожает интеракции
 //
 //
 //
@@ -71,7 +69,7 @@ import org.bukkit.plugin.java.JavaPlugin
 //
 //
 //  [ Client side ]
-//  Contains only version of client mod in format Integer.
+//  Содержит только версию клиента в формате Integer
 //
 //server.messenger.registerIncomingPluginChannel(plugin, "reliquary:client_hello_payload", {_, plr, payload ->
 //
@@ -82,24 +80,25 @@ import org.bukkit.plugin.java.JavaPlugin
 //
 //
 //  [ Client side ]
-//  See the structure:
+//  Структура:
 //      Int: id
 //      Byte: meta
 //      Byte: additional meta first
 //      Byte: additional meta second
 //      Byte: additional meta third
 //
-//  The main payload for event bus. Cache the id, check meta and all additional's meta and run you logic! Client send this after every event with interaction.
-//  Meta map:
-//      0 - reject interaction message
-//          Additional meta first:
-//          0 - if basic reject
-//          1 - if timeout
-//      1 - accept interaction message
-//      2 - calling interact event
+//  Основной пакет для ответа клиента. Дополнительная мета служит флагами, что позволяет создавать ответы на события вложенностью до 3х байт. + удобно использовать битмаски
+//  Карта меты:
+//      0 - Событие отклонения интерактивного сообщения
+//          Первая дополнительная мета:
+//          0 - Обычный reject
+//          1 - Таймаут от клиента
+//      1 - Событие принятия интерактивного сообщения
+//      2 - Вызов интеракции
 //
 //
-//  See examples in MultiClientResponseExample
+//  Примеры есть в MultiClientResponseExample
+//
 //server.messenger.registerIncomingPluginChannel(plugin, "reliquary:client_response", {_, plr, payload ->
 
 

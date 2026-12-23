@@ -29,8 +29,7 @@ object FriendlyPacketBuilder {
 
         //  !!!
         //
-        //  DO NOT USE outStream.writeUtf8("foo")
-        //  USE THE writeCurrentString METHOD FOR ALL "Utf8" TYPE IN A STRUCTURE THE PACKET
+        //  НЕ ИСПОЛЬЗУЙТЕ outStream.writeUtf8("foo") КОГДА ЕСТЬ writeCurrentString
         //
         //  !!!
         outStream.writeCurrentString(name)
@@ -51,8 +50,7 @@ object FriendlyPacketBuilder {
 
         //  !!!
         //
-        //  DO NOT USE outStream.writeUtf8("foo")
-        //  USE THE writeCurrentString METHOD FOR ALL "Utf8" TYPE IN A STRUCTURE THE PACKET
+        //  НЕ ИСПОЛЬЗУЙТЕ outStream.writeUtf8("foo") КОГДА ЕСТЬ writeCurrentString
         //
         //  !!!
         outStream.writeCurrentString(nameSpace)

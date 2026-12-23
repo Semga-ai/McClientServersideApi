@@ -6,7 +6,7 @@ import kotlin.experimental.and
 import kotlin.experimental.inv
 
 //
-//  Impl encoders for the Utf8 format
+//  Реализация енкодеров для формата строк
 //
 
 fun ByteArrayDataOutput.writeLeb128Integer(bytes: ByteArray) {

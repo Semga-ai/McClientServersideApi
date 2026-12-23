@@ -12,9 +12,13 @@ class MultiClientResponseExample constructor(val server: Server, val plugin: Jav
     override fun init() {
         //
         //  В этом контексте коллекция рабочая, но скорее всего при использовании API вы бы сделали что-то вроде MutableMap<ClientResponsePayloadMC, Consumer<Player>>,
-        //  Что-бы передавать туда игрока, вызвавшего событие.
+        //  Что-бы передавать туда игрока, вызвавшего событие. А возможно заместо ClientResponsePayloadMC вам было бы удобней использовать битмаски или условия
         //
         val data: MutableMap<ClientResponsePayloadMC, Runnable> = mutableMapOf()
+        //
+        //  Создаю айди для каждого вида подписчика события что-бы их различать. Тут можно было бы спользовать лишь 2 вида айди, да даже лишь один тк это не помешает идентификации,
+        //  Но для примера я буду использовать раздельные виды. Представим что все оставшиеся битмаски у каждого айди уже заняти и нам пришлось пойти на такой шаг
+        //
         val interId = 100
         var ignoreId = 101
         var rejectId = 102
@@ -41,10 +45,10 @@ class MultiClientResponseExample constructor(val server: Server, val plugin: Jav
                     FriendlyPacketBuilder.createMessagePayload(
                         16f,
                         13f,
-                        10f,
+                        0f,
                         275f,
                         "Интеракция",
-                        "Игрок чёто жмякнул",
+                        "Игрок чёто жмякнул!",
                         false,
                         0).toByteArray())
             }
@@ -115,25 +119,27 @@ class MultiClientResponseExample constructor(val server: Server, val plugin: Jav
         server.messenger.registerOutgoingPluginChannel(plugin, "reliquary:interact_payload")
 
 
-        //  See the structure:
+        //  [ Client side ]
+        //  Структура:
         //      Int: id
         //      Byte: meta
         //      Byte: additional meta first
         //      Byte: additional meta second
         //      Byte: additional meta third
         //
-        //  The main payload for event bus. Cache the id, check meta and all additional's meta and run you logic! Client send this after every event with interaction.
-        //  Meta map:
-        //      0 - reject interaction message
-        //          Additional meta first:
-        //          0 - if basic reject
-        //          1 - if timeout
-        //      1 - accept interaction message
-        //      2 - calling interact event
+        //  Основной пакет для ответа клиента. Дополнительная мета служит флагами, что позволяет создавать ответы на события вложенностью до 3х байт.
+        //  Ещё удобно использовать битмаски
+        //  Карта меты:
+        //      0 - Событие отклонения интерактивного сообщения
+        //          Первая дополнительная мета:
+        //          0 - Обычный reject
+        //          1 - Таймаут от клиента
+        //      1 - Событие принятия интерактивного сообщения
+        //      2 - Вызов интеракции
         server.messenger.registerIncomingPluginChannel(plugin, "reliquary:client_response", { _, plr, payload ->
 
             //
-            //  Use FriendlyPacketBuilder for build server response or read client payload. It used correct impl of the Utf8 and it is safe
+            //  Используйте FriendlyPacketBuilder для валидации, парсинга, сборки пакетов. Он безопасен и содержит все рекомендации
             //
             val foo = FriendlyPacketBuilder.parseClientResponsePayload(payload)
             if (foo != null) {
@@ -196,7 +202,8 @@ class MultiClientResponseExample constructor(val server: Server, val plugin: Jav
             server.onlinePlayers.forEach {
                 if (it.location.distance(Location(server.worlds[0], -19.0,108.0, -5.0)) < 5) {
                     //
-                    //  Вы можете безопасно циклично отправлять игроку одно и то же интерактивное событие. Таким образом оно будет перебивать те, что были до него
+                    //  Вы можете безопасно циклично отправлять игроку одно и то же интерактивное событие. Таким образом оно будет перебивать те, что были до него.
+                    //  При получении новой интеракции клиент удалит старую и поставит новую.
                     //  Хорошим тоном будет создание системы приоритетов у интеракций, что могут оказаться рядом.
                     //  Я имею в виду следующее:
                     //  У необязательных событий создаём кеш и отправляем игрокам его лишь раз при тригере. Это позволит более важным событиям перебить очередь
@@ -219,6 +226,8 @@ class MultiClientResponseExample constructor(val server: Server, val plugin: Jav
                             "",
                             interId,
                             true).toByteArray()
+                        //  Если в этой сигнатуре использовать заместо interId нулевой айди, вы удалите все интеракции что сейчас висят на клиенте.
+                        //  В противном случае интеракция удалится только если в данный момент есть интеракция с этим айди
                     )
                 }
             }
